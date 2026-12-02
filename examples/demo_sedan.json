@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "vehicle": {
+    "origin": "rear_axle",
+    "length": 4.8,
+    "width": 1.9,
+    "height": 1.45,
+    "rear_overhang": 1.0,
+    "front_overhang": 0.9
+  },
+  "sensors": [
+    {
+      "id": "s89eb06",
+      "name": "前视广角相机",
+      "type": "camera",
+      "enabled": true,
+      "color": "#3b82f6",
+      "pose": {
+        "x": 3.7199999999999998,
+        "y": -0.4,
+        "z": 1.15,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.3,
+      "range_max": 60.0,
+      "hfov": 120.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": []
+    },
+    {
+      "id": "s73e8d3",
+      "name": "前视主相机",
+      "type": "camera",
+      "enabled": true,
+      "color": "#3b82f6",
+      "pose": {
+        "x": 3.7199999999999998,
+        "y": 0.4,
+        "z": 1.15,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.5,
+      "range_max": 150.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": []
+    },
+    {
+      "id": "s31b8e4",
+      "name": "后视相机",
+      "type": "camera",
+      "enabled": true,
+      "color": "#3b82f6",
+      "pose": {
+        "x": -0.95,
+        "y": 0.0,
+        "z": 1.25,
+        "yaw": 180.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.3,
+      "range_max": 50.0,
+      "hfov": 120.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": []
+    },
+    {
+      "id": "sad3049",
+      "name": "车顶 360° 激光雷达",
+      "type": "lidar",
+      "enabled": true,
+      "color": "#10b981",
+      "pose": {
+        "x": 1.5999999999999999,
+        "y": 0.0,
+        "z": 1.5999999999999999,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.5,
+      "range_max": 200.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "360°",
+          "az_center": 0.0,
+          "az_fov": 360.0,
+          "el_center": 0.0,
+          "el_fov": 40.0,
+          "range_max": 200.0
+        }
+      ]
+    },
+    {
+      "id": "s62aa46",
+      "name": "前向主雷达",
+      "type": "radar",
+      "enabled": true,
+      "color": "#f59e0b",
+      "pose": {
+        "x": 3.7199999999999998,
+        "y": 0.0,
+        "z": 0.6,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.5,
+      "range_max": 150.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "远距",
+          "az_center": 0.0,
+          "az_fov": 20.0,
+          "el_center": 0.0,
+          "el_fov": 8.0,
+          "range_max": 250.0
+        },
+        {
+          "name": "近距",
+          "az_center": 0.0,
+          "az_fov": 90.0,
+          "el_center": 0.0,
+          "el_fov": 14.0,
+          "range_max": 70.0
+        }
+      ]
+    },
+    {
+      "id": "sd7799a",
+      "name": "左后角雷达",
+      "type": "radar",
+      "enabled": true,
+      "color": "#fb923c",
+      "pose": {
+        "x": -0.85,
+        "y": 0.85,
+        "z": 0.6,
+        "yaw": 135.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.2,
+      "range_max": 150.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "主波束",
+          "az_center": 0.0,
+          "az_fov": 150.0,
+          "el_center": 0.0,
+          "el_fov": 20.0,
+          "range_max": 80.0
+        }
+      ]
+    },
+    {
+      "id": "s132ced",
+      "name": "右后角雷达",
+      "type": "radar",
+      "enabled": true,
+      "color": "#fb923c",
+      "pose": {
+        "x": -0.85,
+        "y": -0.85,
+        "z": 0.6,
+        "yaw": -135.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.2,
+      "range_max": 150.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "主波束",
+          "az_center": 0.0,
+          "az_fov": 150.0,
+          "el_center": 0.0,
+          "el_fov": 20.0,
+          "range_max": 80.0
+        }
+      ]
+    },
+    {
+      "id": "s7e894e",
+      "name": "后超声波 1",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": -0.98,
+        "y": -0.75,
+        "z": 0.55,
+        "yaw": 180.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    },
+    {
+      "id": "s7e2f91",
+      "name": "后超声波 2",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": -0.98,
+        "y": -0.25,
+        "z": 0.55,
+        "yaw": 180.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    },
+    {
+      "id": "se6934a",
+      "name": "后超声波 3",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": -0.98,
+        "y": 0.25,
+        "z": 0.55,
+        "yaw": 180.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    },
+    {
+      "id": "s210730",
+      "name": "后超声波 4",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": -0.98,
+        "y": 0.75,
+        "z": 0.55,
+        "yaw": 180.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    },
+    {
+      "id": "s352136",
+      "name": "前超声波 1",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": 3.78,
+        "y": -0.5,
+        "z": 0.55,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    },
+    {
+      "id": "s6181f3",
+      "name": "前超声波 2",
+      "type": "ultrasonic",
+      "enabled": true,
+      "color": "#ec4899",
+      "pose": {
+        "x": 3.78,
+        "y": 0.5,
+        "z": 0.55,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "range_min": 0.15,
+      "range_max": 5.0,
+      "hfov": 60.0,
+      "image_width": 1920,
+      "image_height": 1080,
+      "min_pixels": 0.0,
+      "h_res": 0.2,
+      "v_res": 2.0,
+      "min_points": 0.0,
+      "rcs_ref": 10.0,
+      "beams": [
+        {
+          "name": "超声波",
+          "az_center": 0.0,
+          "az_fov": 100.0,
+          "el_center": 0.0,
+          "el_fov": 60.0,
+          "range_max": 5.0
+        }
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "o52429c",
+      "name": "右侧卡车",
+      "kind": "truck",
+      "enabled": true,
+      "color": "#334155",
+      "pose": {
+        "x": 2.9,
+        "y": 3.9,
+        "z": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "length": 12.0,
+      "width": 2.5,
+      "height": 4.0,
+      "radar_transparent": false
+    },
+    {
+      "id": "of47f40",
+      "name": "前方车辆",
+      "kind": "car",
+      "enabled": true,
+      "color": "#64748b",
+      "pose": {
+        "x": 13.8,
+        "y": -1.2,
+        "z": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "length": 4.6,
+      "width": 1.8,
+      "height": 1.45,
+      "radar_transparent": false
+    }
+  ],
+  "analysis": {
+    "grid_res": 0.25,
+    "preview_res": 0.5,
+    "x_min": -10.0,
+    "x_max": 30.0,
+    "y_min": -15.0,
+    "y_max": 15.0,
+    "target": "pedestrian",
+    "custom_width": 0.5,
+    "custom_height": 1.5,
+    "custom_rcs": 5.0,
+    "multi_sample": false,
+    "point_height": 0.5,
+    "near_field_dist": 3.0
+  }
+}
