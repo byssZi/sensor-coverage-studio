@@ -71,6 +71,7 @@ class Controller(QtCore.QObject):
         self._coalesce_key = None
         self._coalesce_time = 0.0
         self._token = 0
+        self._received_token = 0  # token of the last result that reached the GUI
         self._pending_preview = False
         self._worker = EvalWorker()
         self._worker.result.connect(self._on_result)
@@ -109,11 +110,16 @@ class Controller(QtCore.QObject):
         self._worker.submit(self.scene, res, self._token, preview)
 
     def _on_result(self, result, token, preview):
+        self._received_token = token
         if isinstance(result, Exception):
             self.statusMessage.emit(f"计算失败: {result}", 10000)
             return
         self.last_result = result
         self.resultReady.emit(result, preview)
+
+    def busy(self) -> bool:
+        """True while an evaluation is scheduled, running, or still on its way to the GUI."""
+        return self._timer.isActive() or self._received_token < self._token
 
     def evaluate_now(self):
         return evaluate(self.scene)

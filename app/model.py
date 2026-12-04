@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import uuid
 from dataclasses import asdict, dataclass, field, fields
 
@@ -325,21 +326,27 @@ def _footprints_overlap(a, al, aw, b, bl, bw, margin=1.0) -> bool:
     return abs(a[0] - b[0]) < (al + bl) / 2.0 + margin and abs(a[1] - b[1]) < (aw + bw) / 2.0 + margin
 
 
+def _free_spot(scene: Scene, length: float, width: float) -> tuple:
+    """First free position around the vehicle: a ring of typical spots (right side first), then outwards."""
+    vehicle = scene.vehicle
+    taken = [(o.pose.x, o.pose.y, o.length, o.width) for o in scene.obstacles]
+    taken.append((vehicle.x_center, 0.0, vehicle.length, vehicle.width))
+    near = max(vehicle.length, vehicle.width) / 2.0 + 1.0 + 0.5 * max(length, width)
+    angles = (-90, 90, -45, 45, -135, 135, 0, 180, -22, 22, -158, 158, -67, 67, -112, 112)
+    for step in range(0, 24):
+        radius = near + 1.5 * step
+        for deg in angles:
+            x = vehicle.x_center + radius * math.cos(math.radians(deg))
+            y = radius * math.sin(math.radians(deg))
+            if not any(_footprints_overlap((x, y), length, width, t[:2], t[2], t[3]) for t in taken):
+                return x, y
+    return vehicle.x_center, near + 40.0
+
+
 def make_obstacle(preset: dict, scene: Scene, pose: Pose | None = None) -> Obstacle:
     """Create an obstacle from a preset; by default parked at the first free spot around the vehicle."""
     if pose is None:
-        vehicle = scene.vehicle
-        length, width = preset["length"], preset["width"]
-        side = vehicle.width / 2.0 + width / 2.0
-        candidates = [
-            (vehicle.x_center + 1.0, -(side + 3.0)), (vehicle.x_center + 1.0, side + 3.0),
-            (vehicle.x_front + 6.0 + length / 2.0, 0.0), (vehicle.x_rear - 6.0 - length / 2.0, 0.0),
-            (vehicle.x_center + 1.0, -(side + 8.0)), (vehicle.x_center + 1.0, side + 8.0),
-        ]
-        taken = [(o.pose.x, o.pose.y, o.length, o.width) for o in scene.obstacles]
-        taken.append((vehicle.x_center, 0.0, vehicle.length, vehicle.width))
-        free = next(((x, y) for x, y in candidates
-                     if not any(_footprints_overlap((x, y), length, width, t[:2], t[2], t[3]) for t in taken)), candidates[0])
+        free = _free_spot(scene, preset["length"], preset["width"])
         pose = Pose(free[0], free[1])
     return Obstacle(
         id=new_id("o"), name=preset["label"].split("（")[0], kind=preset["kind"], color=preset["color"], pose=pose,

@@ -93,6 +93,7 @@ class Form:
         self.obj_id = obj_id
         self.changed = changed
         self.bindings = []  # (widget, getter, qt setter name)
+        self.fields = {}  # label -> widget, so an input can be addressed by the name shown in the panel
 
     def target(self):
         scene = self.c.scene
@@ -119,8 +120,9 @@ class Form:
             getattr(widget, setter)(getter(obj))
             widget.blockSignals(False)
 
-    def _bind(self, widget, getter, setter: str):
+    def _bind(self, widget, getter, setter: str, label: str):
         self.bindings.append((widget, getter, setter))
+        self.fields[label] = widget
         return widget
 
     def spin(self, layout, label, getter, setter, decimals=2, step=0.1, lo=None, hi=None, suffix="", tooltip=""):
@@ -137,7 +139,7 @@ class Form:
         box.setValue(float(getter(obj)) if obj is not None else 0.0)
         box.valueChanged.connect(lambda v, s=setter, l=label: self.commit(l, s, float(v)))
         layout.addRow(label, box)
-        return self._bind(box, lambda o, g=getter: float(g(o)), "setValue")
+        return self._bind(box, lambda o, g=getter: float(g(o)), "setValue", label)
 
     def ispin(self, layout, label, getter, setter, step=1, lo=0, hi=100000, tooltip=""):
         box = QtWidgets.QSpinBox()
@@ -150,7 +152,7 @@ class Form:
         box.setValue(int(getter(obj)) if obj is not None else 0)
         box.valueChanged.connect(lambda v, s=setter, l=label: self.commit(l, s, int(v)))
         layout.addRow(label, box)
-        return self._bind(box, lambda o, g=getter: int(g(o)), "setValue")
+        return self._bind(box, lambda o, g=getter: int(g(o)), "setValue", label)
 
     def check(self, layout, label, getter, setter, tooltip=""):
         box = QtWidgets.QCheckBox()
@@ -160,7 +162,7 @@ class Form:
         box.setChecked(bool(getter(obj)) if obj is not None else False)
         box.toggled.connect(lambda v, s=setter, l=label: self.commit(l, s, bool(v), coalesce=False))
         layout.addRow(label, box)
-        return self._bind(box, lambda o, g=getter: bool(g(o)), "setChecked")
+        return self._bind(box, lambda o, g=getter: bool(g(o)), "setChecked", label)
 
     def text(self, layout, label, getter, setter):
         box = QtWidgets.QLineEdit()
@@ -174,7 +176,7 @@ class Form:
 
         box.editingFinished.connect(edited)
         layout.addRow(label, box)
-        return self._bind(box, lambda o, g=getter: str(g(o)), "setText")
+        return self._bind(box, lambda o, g=getter: str(g(o)), "setText", label)
 
     def combo(self, layout, label, options, getter, setter):
         box = QtWidgets.QComboBox()
@@ -186,7 +188,7 @@ class Form:
         box.setCurrentIndex(max(0, values.index(current)))
         box.currentIndexChanged.connect(lambda _i, s=setter, l=label: self.commit(l, s, box.currentData(), coalesce=False))
         layout.addRow(label, box)
-        return self._bind(box, lambda o, g=getter: max(0, values.index(g(o))), "setCurrentIndex")
+        return self._bind(box, lambda o, g=getter: max(0, values.index(g(o))), "setCurrentIndex", label)
 
     def color(self, layout, label, getter, setter, panel):
         box = QtWidgets.QPushButton()
@@ -207,6 +209,7 @@ class Form:
 
         box.clicked.connect(pick)
         layout.addRow(label, box)
+        self.fields[label] = box
         return box
 
 
@@ -368,6 +371,7 @@ class PropertyPanel(QtWidgets.QWidget):
         self._result: EvalResult | None = None
         self._range_label = None
         self._metric_label = None
+        self._vfov_label = None
         self._info_sensor_id = None
 
         outer = QtWidgets.QVBoxLayout(self)
@@ -404,7 +408,7 @@ class PropertyPanel(QtWidgets.QWidget):
                 item.widget().deleteLater()
             elif item.layout() is not None:
                 self._delete_layout(item.layout())
-        self._range_label = self._metric_label = None
+        self._range_label = self._metric_label = self._vfov_label = None
 
     @classmethod
     def _delete_layout(cls, layout):
@@ -435,7 +439,14 @@ class PropertyPanel(QtWidgets.QWidget):
         self.refresh_info()
 
     def _changed(self):
+        self._update_vfov()
         self.c.touch(structural=False, kind=self.form.kind, obj_id=self.form.obj_id)
+
+    def _update_vfov(self):
+        """The vertical field of view follows the horizontal one and the image size, so keep the hint current."""
+        sensor = self.form.target() if self.form is not None else None
+        if self._vfov_label is not None and isinstance(sensor, Sensor):
+            self._vfov_label.setText(f"垂直视场角由图像长宽比决定：{sensor.vfov():.1f}°")
 
     def _build_vehicle(self, vehicle):
         self._label("<b>车身包围盒</b>　点击左侧列表或 3D 场景中的传感器 / 障碍物可编辑其属性。")
@@ -495,7 +506,7 @@ class PropertyPanel(QtWidgets.QWidget):
             self.form.spin(t, "最大距离", lambda s: s.range_max, lambda s, x: setattr(s, "range_max", x), 1, 5.0, 0.1, 10000.0, " m")
             self.form.ispin(t, "目标最少像素数", lambda s: int(s.min_pixels), lambda s, x: setattr(s, "min_pixels", x), 1, 0, 1000000,
                             "目标在图像上的宽或高少于该像素数时视为不可检测；0 = 不限制")
-            self._label(f"垂直视场角由图像长宽比决定：{sensor.vfov():.1f}°")
+            self._vfov_label = self._label(f"垂直视场角由图像长宽比决定：{sensor.vfov():.1f}°")
         else:
             self.layout.addWidget(_bold("波束（球楔：方位 × 俯仰）"))
             self.layout.addWidget(BeamTable(self.form, self))

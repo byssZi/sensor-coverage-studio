@@ -48,6 +48,11 @@ def _shape_signature(obj) -> str:
     return repr(dataclasses.replace(obj, pose=Pose(0.0, 0.0, 0.0, pose.yaw, pose.pitch, pose.roll)))
 
 
+def _keyboard_modifiers():
+    """Modifier keys currently held down (kept as a function so tests can substitute them)."""
+    return QtWidgets.QApplication.keyboardModifiers()
+
+
 class SceneView(BackgroundPlotter):
     """3D window embedded in the main window. Every slot runs on the Qt main thread."""
 
@@ -59,6 +64,7 @@ class SceneView(BackgroundPlotter):
     cursorMoved = QtCore.Signal(float, float)
 
     HANDLE_PX = 20
+    PICK_TOLERANCE = 0.01  # fraction of the window: clicks this close to an object still count as hits
     Z_MIN, Z_MAX = 0.05, 12.0
     LOD_DELAY_MS = 160  # FoV volumes and labels come back this long after the last camera interaction
     MARKER, MARKER_SELECTED = 0.10, 0.17
@@ -92,7 +98,7 @@ class SceneView(BackgroundPlotter):
         self._last_cursor = 0.0
         self._lod = None  # None | "camera" | "object": interaction that temporarily hides expensive actors
         self._picker = vtk.vtkCellPicker()
-        self._picker.SetTolerance(0.01)
+        self._picker.SetTolerance(self.PICK_TOLERANCE)
         self._coord = vtk.vtkCoordinate()
         self._labels = render.LabelLayer(self.renderer, self.cjk_font)
 
@@ -491,8 +497,15 @@ class SceneView(BackgroundPlotter):
                 entry["movable"] = [(a, follows) for a, follows in entry["movable"] if a is not handle]
 
     def _pick(self, x, y):
-        self._picker.Pick(x, y, 0.0, self.renderer)
-        return self._pick_map.get(self._picker.GetActor(), (None, None))
+        """Object under the mouse. An object hit right at the click wins over one that is merely nearby:
+           the loose tolerance alone let a thin sensor stem passing within a few pixels steal the click."""
+        for tolerance in (0.002, self.PICK_TOLERANCE):
+            self._picker.SetTolerance(tolerance)
+            self._picker.Pick(x, y, 0.0, self.renderer)
+            kind, obj_id = self._pick_map.get(self._picker.GetActor(), (None, None))
+            if kind:
+                return kind, obj_id
+        return None, None
 
     # ------------------------------------------------------------------ coordinates
     def _to_display(self, world) -> np.ndarray:
@@ -568,7 +581,7 @@ class SceneView(BackgroundPlotter):
         obj = self.scene.find(kind, obj_id)
         if obj is None:
             return
-        mods = QtWidgets.QApplication.keyboardModifiers()
+        mods = _keyboard_modifiers()
         ctrl = bool(mods & QtCore.Qt.ControlModifier)
         shift = bool(mods & QtCore.Qt.ShiftModifier)
         vertical = ctrl and shift and kind == "sensor"
@@ -583,7 +596,7 @@ class SceneView(BackgroundPlotter):
             hit = self._hit_plane(x, y, (obj.pose.x, obj.pose.y, obj.pose.z), (0.0, 0.0, 1.0))
             if hit is not None:
                 self._drag["grab"] = np.array([obj.pose.x, obj.pose.y]) - hit[:2]
-        self.editBeginning.emit(kind, obj_id, False)
+        # no undo step yet: a plain click only selects, the step opens with the first real movement
 
     def _on_mouse_move(self, *_args):
         x, y = self.iren.get_event_position()
@@ -602,6 +615,9 @@ class SceneView(BackgroundPlotter):
         if obj is None:
             self._drag = None
             return
+        if not drag.get("begun"):
+            drag["begun"] = True
+            self.editBeginning.emit(drag["kind"], drag["id"], False)
         if drag["vertical"]:
             hit = self._hit_plane(x, y, obj.pose.origin(), drag["normal"])
             if hit is not None:
@@ -637,7 +653,7 @@ class SceneView(BackgroundPlotter):
         obj = self.scene.find(kind, obj_id)
         if obj is None:
             return
-        mods = QtWidgets.QApplication.keyboardModifiers()
+        mods = _keyboard_modifiers()
         step = 0.5 if mods & QtCore.Qt.ControlModifier else 0.1
         mx, my, mz, dyaw, dpitch = _NUDGES[key]
         if kind == "obstacle":
