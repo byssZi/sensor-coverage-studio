@@ -4,7 +4,7 @@
 实时计算每个传感器和整套方案的检测范围、车身盲区、冗余度和遮挡损失，并导出指标报告。
 用于在方案设计阶段快速比较不同的传感器布置。
 
-原生桌面程序（Python，PySide6 + VTK），运行在 WSL2 Ubuntu 22.04 中，窗口通过 WSLg 显示在 Windows 桌面上。
+原生桌面程序（Python，PySide6 + VTK），在 Ubuntu 22.04 桌面上运行。
 
 ![俯视图：车身周围的覆盖情况](docs/screenshot_top.png)
 
@@ -18,9 +18,9 @@
 
 ## 部署
 
-环境要求：Windows 10 / 11（WSL2，带 WSLg 图形支持）、WSL 里的 Ubuntu 22.04、Python 3.10。
+环境要求：Ubuntu 22.04（桌面版，需要图形界面）、Python 3.10。
 
-在 WSL 的 Ubuntu 终端里执行：
+在终端里执行：
 
 ```bash
 # 1. 克隆项目
@@ -40,23 +40,18 @@ sudo apt install -y fonts-wqy-microhei
 第 3 步最后打印 `ENV_OK …` 即安装成功。换 PyPI 镜像：`PIP_INDEX=https://pypi.org/simple bash setup_env.sh`；
 使用已有的中文字体：`export SCS_FONT=/path/to/font.ttf`。
 
-从 Windows 桌面启动：双击项目目录里的 `start_windows.bat`。其中的发行版名（`Ubuntu-22.04`）和路径
-（`/home/czj/sensor-coverage-studio`）是写死的，请改成自己的，或者直接使用下面这行命令：
-
-```bat
-wsl.exe -d Ubuntu-22.04 -- bash /home/你的用户名/sensor-coverage-studio/run.sh
-```
-
-WSLg 的窗口标题栏字体不含中文，所以窗口标题是英文（Sensor Coverage Studio），窗口内的文字是中文。
-
 ## 使用
 
 ### 启动
+
+在项目目录下执行：
 
 ```bash
 bash run.sh                            # 打开界面，自带一个示例场景
 bash run.sh --scene /路径/我的布局.json    # 打开已保存的场景
 ```
+
+`run.sh` 会把运行日志写到项目的 `logs/` 目录。
 
 ### 基本操作
 
